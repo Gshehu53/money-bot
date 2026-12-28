@@ -71,6 +71,8 @@ main{padding-block:28px 56px}
 .row .pay{min-width:72px}.row .done{min-width:72px;text-align:center;color:var(--green);font-weight:700}
 .bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}.bar i.over{background:var(--hot)}
 .sum{display:flex;justify-content:space-between;gap:12px;padding-block:10px}
+#plan .pl{grid-template-columns:minmax(0,1fr) auto}.pays{display:flex;gap:6px;align-items:center}.pays button{padding:0 14px}.row .pays .pay,.row .pays .done{min-width:56px}
+details{grid-column:1/-1}summary{cursor:pointer;min-height:36px;padding-top:6px;font-size:14px;color:var(--green)}details button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--soft);padding:0 12px}
 #bal .row{grid-template-columns:minmax(0,1fr) minmax(0,170px) 44px}#bal input{text-align:end}
 .x{padding:0;border:0;background:none;color:var(--mute)}
 #off{background:var(--soft);padding:14px 16px;border-radius:8px;margin-top:14px}#off b{font-size:26px;display:block}
@@ -128,6 +130,8 @@ dialog label{display:block;margin-top:14px;font-size:14px}dialog .act{display:fl
   <label id="kL">Type<select id="dk"><option value="o">Money out</option><option value="i">Money in</option></select></label>
   <label>Description<input id="dn" autocomplete="off" list="names"></label>
   <label id="aL">Amount in naira<input id="da" inputmode="text" autocomplete="off"></label>
+  <p id="dHint" class="mute" style="padding-top:6px"></p>
+  <label id="tL">Date<input id="dt" type="date"></label>
   <p id="dErr" class="hot" role="alert"></p>
   <div class="act"><button class="main" id="dSave">Save</button><button type="button" id="dCancel">Cancel</button><button type="button" id="dDel" class="hot">Delete</button></div>
 </form></dialog>
@@ -221,6 +225,7 @@ async function removeItem(x){
   if(x.id){const {id,...d}=x;if(await drop([id]))toast('Deleted '+x.n+'.',async()=>{try{await db.doc('entries/'+id).set(d)}catch(e){fail(e)}})}
   else{const was=C[x.c].items;if(await saveC(x.c,{items:was.filter((_,i)=>i!==x.i)}))toast('Deleted '+x.n+'.',()=>saveC(x.c,{items:was}))}
 }
+const shown=new Set(),dm=d=>(+d.slice(8))+' '+MON[d.slice(5,7)-1];
 let tt;function toast(m,undo){const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 
 /* ---------- reading what was typed ---------- */
@@ -333,15 +338,17 @@ function hero(){
 }
 function now(){
   const id=cur,c=C[id],f=figs(id),pl=c.plan||[],pin=c.income||[],l6=last6(id);
-  const line=(p,i,kind)=>{const got=(kind==='i'?f.bi:f.bo)[low(p.n)]?.a||0,left=p.a-got,av=kind==='o'?avg(id,low(p.n)):0;
-    return`<div class="row"><button class="t" data-plan="${kind}${i}">${esc(p.n)}<br><span class="mute">${got?N(got)+' of '+N(p.a):N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="num ${left<0&&kind==='o'?'hot':''}">${left<0&&kind==='o'?N(-left)+' over':left>0?N(left)+(kind==='i'?' to come':' left'):''}</span>${left>0?`<button class="pay" data-pay="${kind}${i}">${kind==='i'?'Came in':'Paid'}</button>`:'<span class="done">Done</span>'}${bar(got,p.a,left<0&&kind==='o')}</div>`};
+  const all=items(id);
+  const line=(p,i,kind)=>{const got=(kind==='i'?f.bi:f.bo)[low(p.n)]?.a||0,left=p.a-got,av=kind==='o'?avg(id,low(p.n)):0,key=kind+low(p.n);
+    const parts=all.map((x,j)=>({x,j})).filter(({x})=>x.k===kind&&low(x.n)===low(p.n)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||'')),W=kind==='i'?'in':'spent';
+    return`<div class="row pl"><button class="t" data-plan="${kind}${i}">${esc(p.n)}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:'<span class="done">Done</span>'}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
   const ex=l6.length?l6.reduce((t,i)=>t+sum(figs(i).o.filter(x=>!f.po[low(x.n)])),0)/l6.length:0;
   $('plan').innerHTML=pl.length||pin.length?`<p class="mute" style="padding-top:10px">Money in</p>${pin.map((p,i)=>line(p,i,'i')).join('')}<p class="mute" style="padding-top:18px">Money out</p>${pl.map((p,i)=>line(p,i,'o')).join('')}
     <div class="sum"><b>Planned spending</b><b class="num">${N(sum(pl))}</b></div>
     <div class="sum" style="padding-top:0"><span>Spent outside the plan${ex?`<br><span class="mute">Average over the last ${l6.length} months: ${N(ex)}</span>`:''}</span><b class="num">${N(f.extra)}</b></div>`
     :`<p style="padding-block:14px" class="mute">No plan was kept for this month.</p>`;
   $('items').innerHTML=(f.open||id>=today()?`<div class="row"><button class="t" data-open>Brought forward<br><span class="mute">from last month</span></button><span class="num">${N(f.open)}</span><span></span></div>`:'')+
-    (items(id).map((x,i)=>`<div class="row"><button class="t" data-item="${i}">${esc(x.n)}<br><span class="mute">${x.k==='i'?'Money in':'Money out'}${x.d?', '+(+x.d.slice(8))+' '+MON[x.d.slice(5,7)-1]:''}</span></button><b class="num">${x.k==='i'?'+':''}${N(x.a)}</b><span></span></div>`).join('')||`<p style="padding-block:14px">Nothing filed yet. Type in the green box, or press Paid beside a plan line.</p>`)+
+    (items(id).map((x,i)=>`<div class="row"><button class="t" data-item="${i}">${esc(x.n)}<br><span class="mute">${x.k==='i'?'Money in':'Money out'}${x.d?', '+dm(x.d):''}</span></button><b class="num">${x.k==='i'?'+':''}${N(x.a)}</b><span></span></div>`).join('')||`<p style="padding-block:14px">Nothing filed yet. Type in the green box, or press Part or All beside a plan line.</p>`)+
     `<div class="sum"><span>In ${N(f.In)}</span><span>Out ${N(f.out)}</span></div>`;
   if(!$('bal').contains(document.activeElement))$('bal').innerHTML=(c.bal||[]).map((b,i)=>`<div class="row"><label for="b${i}">${esc(b.n)}</label><input id="b${i}" data-bal="${i}" value="${b.a==null?'':esc((+b.a).toLocaleString('en-NG'))}" placeholder="0" autocomplete="off"><button class="x" data-rm="${i}" aria-label="Remove ${esc(b.n)}">✕</button></div>`).join('');
   const o=$('off');
@@ -379,21 +386,25 @@ const go=id=>{cur=id;if(location.hash==='#now'||!location.hash)draw();else locat
 
 /* ---------- the edit box ---------- */
 let onSave,onDel;
-function edit(title,v,o,save,del){$('dlgT').textContent=title;$('kL').hidden=!o.kind;$('aL').hidden=!!o.noAmt;$('dn').disabled=!!o.lock;$('dk').value=v.k||'o';$('dn').value=v.n||'';$('da').value=v.a??'';$('dErr').textContent='';$('dDel').hidden=!del;onSave=save;onDel=del;$('dlg').showModal();$(o.lock?'da':'dn').focus()}
-$('dlgF').onsubmit=e=>{e.preventDefault();const n=tidy($('dn').value),a=$('aL').hidden?0:calc($('da').value);if(!n)return $('dErr').textContent='Add a description.';if(isNaN(a)||a<0)return $('dErr').textContent='Type the amount as a number or a sum, such as 50000+30000.';$('dlg').close();onSave({k:$('dk').value,n,a})};
+function edit(title,v,o,save,del){$('dlgT').textContent=title;$('kL').hidden=!o.kind;$('aL').hidden=!!o.noAmt;$('dn').disabled=!!o.lock;$('dk').value=v.k||'o';$('dn').value=v.n||'';$('da').value=v.a??'';$('dt').value=v.d||'';$('tL').hidden=!o.date;$('dHint').textContent=o.hint||'';$('dErr').textContent='';$('dDel').hidden=!del;onSave=save;onDel=del;$('dlg').showModal();$(o.lock?'da':'dn').focus()}
+$('dlgF').onsubmit=e=>{e.preventDefault();const n=tidy($('dn').value),a=$('aL').hidden?0:calc($('da').value);if(!n)return $('dErr').textContent='Add a description.';if(isNaN(a)||a<0)return $('dErr').textContent='Type the amount as a number or a sum, such as 50000+30000.';if(onSave.part&&!a)return $('dErr').textContent='Type how much this payment was.';$('dlg').close();onSave({k:$('dk').value,n,a,...($('tL').hidden?{}:{d:$('dt').value||null})})};
 $('dCancel').onclick=()=>$('dlg').close();$('dDel').onclick=()=>{$('dlg').close();onDel()};
-$('addItem').onclick=()=>C[cur]&&edit('Add an entry',{},{kind:1},x=>x.a?add([x]):toast('An entry needs an amount.'));
+$('addItem').onclick=()=>C[cur]&&edit('Add an entry',{d:cur===today()?ymd(new Date()):''},{kind:1,date:1},x=>x.a?add([x]):toast('An entry needs an amount.'));
 $('addPlan').onclick=()=>C[cur]&&edit('Add a plan line',{},{kind:1},x=>{const k=x.k==='i'?'income':'plan';saveC(cur,{[k]:[...C[cur][k]||[],{n:x.n,a:x.a}]})});
 $('addBal').onclick=()=>C[cur]&&edit('Add an account',{},{noAmt:1},x=>saveC(cur,{bal:[...C[cur].bal||[],{n:x.n,a:null}]}));
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)return go(d.go);
   if(d.pay){const k=d.pay[0],p=C[cur][k==='i'?'income':'plan'][d.pay.slice(1)],f=figs(cur),x={k,n:p.n,a:p.a-((k==='i'?f.bi:f.bo)[low(p.n)]?.a||0)};b.disabled=true;add([x]).then(i=>i&&toast(x.n+' '+N(x.a)+' filed.',()=>drop(i)))}
+  if(d.part){const k=d.part[0],p=C[cur][k==='i'?'income':'plan'][d.part.slice(1)],f=figs(cur),left=p.a-((k==='i'?f.bi:f.bo)[low(p.n)]?.a||0);
+    const save=async x=>{shown.add(k+low(p.n));const i=await add([{k,n:p.n,a:x.a,d:x.d}]);if(i)toast(p.n+' '+N(x.a)+' filed. '+(left-x.a>=0?N(left-x.a)+' left.':N(x.a-left)+' over.'),()=>drop(i))};save.part=true;
+    edit(k==='i'?'Part of '+p.n+' came in':'Add to '+p.n,{n:p.n,k,d:cur===today()?ymd(new Date()):''},{lock:1,date:1,hint:left>0?N(left)+' left of '+N(p.a)+'.':'The '+N(p.a)+' plan is already used up.'},save)}
   if(d.plan){const k=d.plan[0]==='i'?'income':'plan',i=+d.plan.slice(1),id=cur,l=C[id][k];edit('Change plan line',l[i],{},x=>saveC(id,{[k]:l.map((y,j)=>j===i?{n:x.n,a:x.a}:y)}),async()=>{if(await saveC(id,{[k]:l.filter((_,j)=>j!==i)}))toast('Removed '+l[i].n+'.',()=>saveC(id,{[k]:l}))})}
-  if(d.item){const x=items(cur)[d.item];edit('Change entry',x,{kind:1},async v=>{if(x.id){try{await db.doc('entries/'+x.id).update(v)}catch(e){fail(e)}}else saveC(x.c,{items:C[x.c].items.map((y,j)=>j===x.i?{...y,...v}:y)})},()=>removeItem(x))}
+  if(d.item){const x=items(cur)[d.item];edit('Change entry',x,{kind:1,date:1},async v=>{if(x.id){try{await db.doc('entries/'+x.id).update(v)}catch(e){fail(e)}}else saveC(x.c,{items:C[x.c].items.map((y,j)=>j===x.i?{...y,...v}:y)})},()=>removeItem(x))}
   if('open'in d){const id=cur;edit('Brought forward',{n:'Brought forward',a:C[id].opening||0},{lock:1},x=>saveC(id,{opening:x.a,openSet:true}))}
   if(d.rm){const id=cur,l=C[id].bal;saveC(id,{bal:l.filter((_,j)=>j!=d.rm)}).then(ok=>ok&&toast('Removed '+l[d.rm].n+'.',()=>saveC(id,{bal:l})))}
 });
+$('plan').addEventListener('toggle',e=>{const k=e.target.dataset?.key;if(k)e.target.open?shown.add(k):shown.delete(k)},true);
 $('bal').addEventListener('change',async e=>{const i=e.target.dataset.bal;if(i==null)return;const s=e.target.value.trim(),a=s?calc(s):null;if(a!==null&&isNaN(a)){toast('Type a number or a sum, such as 123*1880.');return}const l=C[cur].bal.map((y,j)=>j==i?{n:y.n,a}:y);C[cur]={...C[cur],bal:l};if(a!=null)e.target.value=a.toLocaleString('en-NG');draw();await saveC(cur,{bal:l})});
 $('sayF').onsubmit=e=>{e.preventDefault();const v=$('say').value;if(!v.trim()||busy)return;$('say').value='';keep();send(v)};
 for(const q of['How am I doing this month?','Where did my money go last month?'])$('chips').insertAdjacentHTML('beforeend',`<button class="chip" type="button">${q}</button>`);
