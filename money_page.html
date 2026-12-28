@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* Dark in every theme. Deep green band holds the one number and the entry box; near-black working area below. Coral only for over plan / missing money. */
-:root{color-scheme:dark;--bg:#0b0f0d;--ink:#e9f1ec;--mute:#9db0a6;--line:#26332c;--soft:#141c18;--green:#63c795;--band:#0c2419;--hot:#ff9470}
+:root{color-scheme:dark;--bg:#0b0f0d;--ink:#e9f1ec;--mute:#9db0a6;--line:#26332c;--soft:#141c18;--green:#63c795;--band:#0c2419;--hot:#ff9470;--in:#63c795;--out:#8ab8ff;--inB:#10291d;--outB:#13233a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2}
@@ -25,6 +25,7 @@ html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;-webkit-overfl
 </style>
 </head>
 <body>
+<div id="app">
 
 <style>
 .band{background:var(--band);color:#fff;padding-block:14px 28px}
@@ -61,6 +62,17 @@ nav{display:flex;gap:4px}nav a{color:#fff;text-decoration:none;padding:11px 12px
 
 <style>
 main{padding-block:28px 96px}
+#jump{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding-block:8px}#jump .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#jump button{padding:6px 10px;text-align:start;font-size:14px;line-height:1.3;border-top-width:3px}#jump b{display:block;font-size:17px}
+#jump .in,.sec.in{background:var(--inB);border-color:var(--in);color:var(--in)}#jump .out,.sec.out{background:var(--outB);border-color:var(--out);color:var(--out)}#jump .in b,#jump .out b{color:var(--ink)}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;margin-top:16px;padding:10px 14px;border-radius:6px;border-top:3px solid}.sec h3{margin:0;font-size:20px}.sec span{color:var(--ink);font-size:15px}
+.sec,#hEnt,#hBal{scroll-margin-top:92px}
+.fl{display:flex;gap:8px;padding-top:12px}.fl button{flex:1;padding:0 8px}.fl [aria-pressed=true]{font-weight:700;border-color:currentColor;background:var(--soft)}.fl .i{color:var(--in)}.fl .o{color:var(--out)}
+#pie{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px 40px;align-items:center;margin-bottom:32px}#pie:empty{display:none}#pie svg{width:100%;max-width:260px;margin:auto;display:block}#pie text{fill:var(--ink);text-anchor:middle;font-family:inherit}
+#pie .lg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;height:auto;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 0}#pie .lg i{width:16px;height:16px;border-radius:4px}#pie .lg b{font-size:clamp(18px,2.4vw,24px)}#pie .lg small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+@media(max-width:600px){#pie{grid-template-columns:minmax(0,1fr)}#pie svg{max-width:220px}}
+.a-i{color:var(--in)}.a-o{color:var(--out)}
+@media(max-width:600px){#jump .wrap{gap:6px;padding-inline:10px}#jump button{padding:5px 6px;font-size:13px}#jump b{font-size:13px}}
 #nudge{background:var(--soft);padding-block:16px}#nudge div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:36px}}
@@ -68,7 +80,7 @@ main{padding-block:28px 96px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line)}
 .row .t{border:0;background:none;text-align:start;padding:0;min-height:44px;overflow-wrap:anywhere}
 .row .pay{min-width:72px}.row .done{min-width:72px;text-align:center;color:var(--green);font-weight:700}
-.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}.bar i.over{background:var(--hot)}
+.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}.k-o .bar i,#mList .bar i,#cats .bar i{background:var(--out)}.bar i.over,.k-o .bar i.over{background:var(--hot)}
 .sum{display:flex;justify-content:space-between;gap:12px;padding-block:10px}
 #plan .pl{grid-template-columns:minmax(0,1fr) auto}.pays{display:flex;gap:6px;align-items:center}.pays button{padding:0 14px}.row .pays .pay{min-width:56px}.ok{color:var(--green);font-weight:700;font-size:14px;margin-left:6px}
 details{grid-column:1/-1}summary{cursor:pointer;min-height:36px;padding-top:6px;font-size:14px;color:var(--green)}details button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--soft);padding:0 12px}
@@ -77,17 +89,20 @@ details{grid-column:1/-1}summary{cursor:pointer;min-height:36px;padding-top:6px;
 #off{background:var(--soft);padding:14px 16px;border-radius:8px;margin-top:14px}#off b{font-size:26px;display:block}
 </style>
 <section id="nudge" hidden><div class="wrap" style="display:block;margin-top:0"><p id="nudgeT"></p><div id="nudgeB"></div></div></section>
+<div id="jump" role="group" aria-label="Jump to"><div class="wrap"><button class="in" data-jump="in">Money in<b class="num" id="jIn"></b></button><button class="out" data-jump="out">Money out<b class="num" id="jOut"></b></button><button data-jump="ent">Entries<b class="num" id="jEnt"></b></button><button data-jump="bal">Balances<b class="num" id="jBal"></b></button></div></div>
 <main class="wrap">
 <section id="v-now">
+  <div id="pie"></div>
   <div class="cols">
     <div>
       <div class="head"><h2>Plan</h2><button class="link" id="addPlan">Add a line</button></div>
       <div id="plan"></div>
     </div>
     <div>
-      <div class="head"><h2>Entries</h2><button class="link" id="addItem">Add an entry</button></div>
+      <div class="head" id="hEnt"><h2>Entries</h2><button class="link" id="addItem">Add an entry</button></div>
+      <div class="fl" role="group" aria-label="Show"><button data-flt="" aria-pressed="true">All</button><button class="i" data-flt="i" aria-pressed="false">Money in</button><button class="o" data-flt="o" aria-pressed="false">Money out</button></div>
       <div id="items"></div>
-      <div class="head" style="margin-top:36px"><h2>Balance check</h2><button class="link" id="addBal">Add an account</button></div>
+      <div class="head" id="hBal" style="margin-top:36px"><h2>Balance check</h2><button class="link" id="addBal">Add an account</button></div>
       <p class="mute" style="padding-top:8px">Enter what is really in each place. Sums work too, such as 123*1880.</p>
       <div id="bal"></div>
       <div id="off" aria-live="polite"></div>
@@ -118,6 +133,7 @@ button.m:hover{background:var(--soft)}.m .bar{grid-column:auto;height:16px}.m .n
   <div id="sList"></div>
 </section>
 </main>
+</div>
 
 <style>
 dialog{border:1px solid var(--line);border-radius:10px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
@@ -184,7 +200,7 @@ const shift=(id,k)=>{const[y,m]=id.split('-').map(Number),d=new Date(y,m-1+k,1);
 const today=()=>{const d=new Date(),id=d.getFullYear()+'-'+pad(d.getMonth()+1);return d.getDate()>=25?shift(id,1):id};
 const name=id=>MON[+id.slice(5)-1]+' '+id.slice(0,4);
 const span=id=>{const p=shift(id,-1);return '25 '+MON[+p.slice(5)-1]+' – 24 '+name(id)};
-let C={},E={},S={rate:1880,stocksFrom:'2026-09'},cur=today(),view='now',db=null,down=null,fresh=false,busy=false;
+let C={},E={},S={rate:1880,stocksFrom:'2026-09'},cur=today(),view='now',db=null,down=null,fresh=false,busy=false,flt='';
 
 /* ---------- sums ---------- */
 // Works out 50000+30000, 123*1880, 30k, 1.2m
@@ -367,20 +383,34 @@ function hero(){
   }
   $('say').placeholder=id===t?'fuel 30000, barbing 3k':'Add to '+name(id)+': fuel 30000';
 }
+// Outer ring: all the money in. Inside it, that same money split into what went out and what remains.
+const PC={in:'#199e70',out:'#3987e5',bal:'#c98500'};
+function pie(f){
+  const tot=f.open+f.In,left=f.book;
+  if(tot<=0&&!f.out){$('pie').innerHTML='';return}
+  const sh=tot>0?Math.min(1,f.out/tot):1,c=2*Math.PI*62,pc=x=>tot>0?(x>0&&x<.01?'under 1%':Math.round(x*100)+'%'):'';
+  const arc=(from,len,col,t)=>len<=0?'':`<circle cx="100" cy="100" r="62" fill="none" stroke="${col}" stroke-width="40" stroke-dasharray="${Math.max(1,len*c-(len<1?2:0))} ${c}" stroke-dashoffset="${-from*c}" transform="rotate(-90 100 100)"><title>${t}</title></circle>`;
+  const aside=f.book-f.free,lg=(k,w,t,v,p,m)=>`<button class="lg" data-jump="${w}"><i style="background:${PC[k]}"></i><span>${t}${p?` <span class="mute">${p}</span>`:''}</span><b class="num">${v}</b>${m?`<small>${m}</small>`:''}</button>`;
+  $('pie').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Money in ${N(tot)}, money out ${N(f.out)}, balance ${N(left)}"><circle cx="100" cy="100" r="93" fill="none" stroke="${PC.in}" stroke-width="10"><title>Money in ${N(tot)}</title></circle>${arc(0,sh,PC.out,'Money out '+N(f.out))}${arc(sh,1-sh,PC.bal,'Balance remaining '+N(left))}<text x="100" y="${left<0?105:101}" font-size="${left<0?14:24}" font-weight="700">${left<0?'Overspent':tot>0?Math.round((1-sh)*100)+'%':''}</text>${left<0?'':'<text x="100" y="119" font-size="13">left</text>'}</svg>
+    <div>${lg('in','in','Money in',N(tot),'',f.open?'Includes '+N(f.open)+' brought forward':'')}${lg('out','out','Money out',N(f.out),pc(tot>0?f.out/tot:0),'')}${lg('bal','bal',left<0?'Spent more than came in':'Balance remaining',N(left),left<0?'':pc(1-sh),cur>=today()&&left>0&&aside>0?N(Math.min(aside,left))+' of it is set aside for your plan':'')}</div>`;
+}
 function now(){
   const id=cur,c=C[id],f=figs(id),pl=c.plan||[],pin=c.income||[],l6=last6(id);
   const all=items(id);
   const line=(p,i,kind)=>{const got=(kind==='i'?f.bi:f.bo)[low(p.n)]?.a||0,left=p.a-got,av=kind==='o'?avg(id,low(p.n)):0,key=kind+low(p.n);
     const parts=all.map((x,j)=>({x,j})).filter(({x})=>x.k===kind&&low(x.n)===low(p.n)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||'')),W=kind==='i'?'in':'spent';
-    return`<div class="row pl"><button class="t" data-plan="${kind}${i}">${esc(p.n)}${left<=0&&parts.length?' <span class="ok">✓ Done</span>':''}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:parts.length?`<button class="pay" data-unpay="${kind}${i}" aria-label="Undo the last payment on ${esc(p.n)}">Undo</button>`:''}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
+    return`<div class="row pl k-${kind}"><button class="t" data-plan="${kind}${i}">${esc(p.n)}${left<=0&&parts.length?' <span class="ok">✓ Done</span>':''}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:parts.length?`<button class="pay" data-unpay="${kind}${i}" aria-label="Undo the last payment on ${esc(p.n)}">Undo</button>`:''}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
   const ex=l6.length?l6.reduce((t,i)=>t+sum(figs(i).o.filter(x=>!f.po[low(x.n)])),0)/l6.length:0;
-  $('plan').innerHTML=pl.length||pin.length?`<p class="mute" style="padding-top:10px">Money in</p>${pin.map((p,i)=>line(p,i,'i')).join('')}<p class="mute" style="padding-top:18px">Money out</p>${pl.map((p,i)=>line(p,i,'o')).join('')}
+  $('plan').innerHTML=pl.length||pin.length?`<div class="sec in" id="pin"><h3>Money in</h3><span class="num">${N(f.In)} of ${N(sum(pin))} planned</span></div>${pin.map((p,i)=>line(p,i,'i')).join('')}<div class="sec out" id="pout" style="margin-top:28px"><h3>Money out</h3><span class="num">${N(f.out)} of ${N(sum(pl))} planned</span></div>${pl.map((p,i)=>line(p,i,'o')).join('')}
     <div class="sum"><b>Planned spending</b><b class="num">${N(sum(pl))}</b></div>
     <div class="sum" style="padding-top:0"><span>Spent outside the plan${ex?`<br><span class="mute">Average over the last ${l6.length} months: ${N(ex)}</span>`:''}</span><b class="num">${N(f.extra)}</b></div>`
     :`<p style="padding-block:14px" class="mute">No plan was kept for this month.</p>`;
-  $('items').innerHTML=(f.open||id>=today()?`<div class="row"><button class="t" data-open>Brought forward<br><span class="mute">from last month</span></button><span class="num">${N(f.open)}</span><span></span></div>`:'')+
-    (items(id).map((x,i)=>`<div class="row"><button class="t" data-item="${i}">${esc(x.n)}<br><span class="mute">${x.k==='i'?'Money in':'Money out'}${x.d?', '+dm(x.d):''}</span></button><b class="num">${x.k==='i'?'+':''}${N(x.a)}</b><span></span></div>`).join('')||`<p style="padding-block:14px">Nothing filed yet. Type in the green box, or press Part or All beside a plan line.</p>`)+
-    `<div class="sum"><span>In ${N(f.In)}</span><span>Out ${N(f.out)}</span></div>`;
+  $('jIn').textContent=N(f.In);$('jOut').textContent=N(f.out);$('jEnt').textContent=all.length;$('jBal').textContent=f.off==null?'To check':f.off===0?'Match':'Off '+N(Math.abs(f.off));
+  document.querySelectorAll('[data-flt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.flt===flt));
+  pie(f);
+  $('items').innerHTML=(!flt&&(f.open||id>=today())?`<div class="row"><button class="t" data-open>Brought forward<br><span class="mute">from last month</span></button><span class="num">${N(f.open)}</span><span></span></div>`:'')+
+    (all.map((x,i)=>flt&&x.k!==flt?'':`<div class="row"><button class="t" data-item="${i}">${esc(x.n)}<br><span class="mute">${x.k==='i'?'Money in':'Money out'}${x.d?', '+dm(x.d):''}</span></button><b class="num a-${x.k}">${x.k==='i'?'+':'−'}${N(x.a)}</b><span></span></div>`).join('')||`<p style="padding-block:14px">${flt?'Nothing here yet.':'Nothing filed yet.'} Type in the green box, or press Part or All beside a plan line.</p>`)+
+    `<div class="sum"><b class="a-i">In ${N(f.In)}</b><b class="a-o">Out ${N(f.out)}</b></div>`;
   if(!$('bal').contains(document.activeElement))$('bal').innerHTML=(c.bal||[]).map((b,i)=>`<div class="row"><label for="b${i}">${esc(b.n)}</label><input id="b${i}" data-bal="${i}" value="${b.a==null?'':esc((+b.a).toLocaleString('en-NG'))}" placeholder="0" autocomplete="off"><button class="x" data-rm="${i}" aria-label="Remove ${esc(b.n)}">✕</button></div>`).join('');
   const o=$('off');
   o.innerHTML=f.counted==null?`<b class="num">${N(f.book)}</b>should be in your accounts and cash, by the entries above. Fill in the real amounts to check.`
@@ -407,7 +437,7 @@ function draw(){
   if(!C[cur]){const k=Object.keys(C).sort();if(!k.length)return;
     if(cur>k.at(-1)&&cur===today()){$('when').textContent=span(cur);$('free').textContent='';$('freeL').textContent='This month is not set up yet.';$('freeD').textContent='';$('next').disabled=false;return}
     cur=k.at(-1)}
-  hero();for(const v of['now','months','stocks'])$('v-'+v).hidden=v!==view;
+  hero();for(const v of['now','months','stocks'])$('v-'+v).hidden=v!==view;$('jump').hidden=view!=='now';
   ({now,months,stocks})[view]();
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('names').innerHTML=Object.values(known()).map(n=>`<option value="${esc(n)}">`).join('');
@@ -417,6 +447,7 @@ const go=id=>{cur=id;if(location.hash==='#now'||!location.hash)draw();else locat
 
 /* ---------- the edit box ---------- */
 let onSave,onDel;
+function jump(w){let e=w==='in'?$('pin'):w==='out'?$('pout'):w==='ent'?$('hEnt'):$('hBal');if(!e){flt=w==='in'?'i':'o';now();e=$('hEnt')}else if(w==='ent'){flt='';now()}document.body.scrollTo({top:document.body.scrollTop+e.getBoundingClientRect().top-92,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function edit(title,v,o,save,del){$('dlgT').textContent=title;$('kL').hidden=!o.kind;$('aL').hidden=!!o.noAmt;$('dn').disabled=!!o.lock;$('dk').value=v.k||'o';$('dn').value=v.n||'';$('da').value=v.a??'';$('dt').value=v.d||'';$('tL').hidden=!o.date;$('dHint').textContent=o.hint||'';$('dErr').textContent='';$('dDel').hidden=!del;onSave=save;onDel=del;$('dlg').showModal();$(o.lock?'da':'dn').focus()}
 $('dlgF').onsubmit=e=>{e.preventDefault();const n=tidy($('dn').value),a=$('aL').hidden?0:calc($('da').value);if(!n)return $('dErr').textContent='Add a description.';if(isNaN(a)||a<0)return $('dErr').textContent='Type the amount as a number or a sum, such as 50000+30000.';if(onSave.part&&!a)return $('dErr').textContent='Type how much this payment was.';$('dlg').close();onSave({k:$('dk').value,n,a,...($('tL').hidden?{}:{d:$('dt').value||null})})};
 $('dCancel').onclick=()=>$('dlg').close();$('dDel').onclick=()=>{$('dlg').close();onDel()};
@@ -426,6 +457,8 @@ $('addBal').onclick=()=>C[cur]&&edit('Add an account',{},{noAmt:1},x=>saveC(cur,
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)return go(d.go);
+  if(d.jump&&C[cur])return jump(d.jump);
+  if('flt'in d&&C[cur]){flt=d.flt;return now()}
   if(d.pay){const k=d.pay[0],p=C[cur][k==='i'?'income':'plan'][d.pay.slice(1)],f=figs(cur),x={k,n:p.n,a:p.a-((k==='i'?f.bi:f.bo)[low(p.n)]?.a||0)};b.disabled=true;add([x]).then(i=>i&&toast(x.n+' '+N(x.a)+' filed.',()=>drop(i)))}
   if(d.part){const k=d.part[0],p=C[cur][k==='i'?'income':'plan'][d.part.slice(1)],f=figs(cur),left=p.a-((k==='i'?f.bi:f.bo)[low(p.n)]?.a||0);
     const save=async x=>{shown.add(k+low(p.n));const i=await add([{k,n:p.n,a:x.a,d:x.d}]);if(i)toast(p.n+' '+N(x.a)+' filed. '+(left-x.a>=0?N(left-x.a)+' left.':N(x.a-left)+' over.'),()=>drop(i))};save.part=true;
