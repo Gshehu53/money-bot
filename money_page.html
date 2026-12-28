@@ -20,6 +20,7 @@ input,select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-
 :focus-visible{outline:3px solid light-dark(#3fa574,#a6e3c4);outline-offset:2px}
 .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 .mute{color:var(--mute);font-size:14px}.hot{color:var(--hot)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -374,7 +375,7 @@ function draw(){
   $('names').innerHTML=Object.values(known()).map(n=>`<option value="${esc(n)}">`).join('');
 }
 function route(){const h=location.hash.slice(1);view=['now','months','stocks'].includes(h)?h:'now';draw()}
-const go=id=>{cur=id;if(location.hash==='#now'||!location.hash)draw();else location.hash='now';scrollTo(0,0)};
+const go=id=>{cur=id;if(location.hash==='#now'||!location.hash)draw();else location.hash='now';document.body.scrollTo(0,0)};
 
 /* ---------- the edit box ---------- */
 let onSave,onDel;
