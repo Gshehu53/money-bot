@@ -6,18 +6,17 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-/* Dark green band holds the one number and the entry box; white working area below. Coral only for over plan / missing money. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1713);--ink:light-dark(#14201a,#e9f1ec);--mute:light-dark(#55645c,#a3b3aa);--line:light-dark(#d9e2dc,#2b3a32);--soft:light-dark(#eef4f0,#18241e);--green:light-dark(#0b4a2f,#5fbf8f);--band:light-dark(#0b4a2f,#0a3a26);--hot:light-dark(#b93a14,#ff9470)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Dark in every theme. Deep green band holds the one number and the entry box; near-black working area below. Coral only for over plan / missing money. */
+:root{color-scheme:dark;--bg:#0b0f0d;--ink:#e9f1ec;--mute:#9db0a6;--line:#26332c;--soft:#141c18;--green:#63c795;--band:#0c2419;--hot:#ff9470}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
-button.main{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0f1713);font-weight:700}
+button.main{background:var(--green);border-color:var(--green);color:#0b0f0d;font-weight:700}
 button.link{border:0;background:none;padding:0 8px;text-decoration:underline;color:var(--green)}
 input,select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);width:100%}
-:focus-visible{outline:3px solid light-dark(#3fa574,#a6e3c4);outline-offset:2px}
+:focus-visible{outline:3px solid #a6e3c4;outline-offset:2px}
 .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 .mute{color:var(--mute);font-size:14px}.hot{color:var(--hot)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -31,17 +30,17 @@ html{height:100%;overflow:hidden}body{height:100%;overflow-y:auto;-webkit-overfl
 .band{background:var(--band);color:#fff;padding-block:14px 28px}
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
 .top h1{font-size:18px}#sync{font-size:14px;font-weight:400;color:#cfe6d9;margin-left:8px}#sync button{min-height:36px;background:none;color:#fff;border-color:#ffffff70}
-nav{display:flex;gap:4px}nav a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:6px}nav a[aria-current]{background:#fff;color:#0b4a2f;font-weight:700}
+nav{display:flex;gap:4px}nav a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:6px}nav a[aria-current]{background:var(--green);color:#0b0f0d;font-weight:700}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:20px;align-items:end}
 .step{display:flex;align-items:center;gap:6px}.step button,.band .chip{background:none;color:#fff;border-color:#ffffff70}.step b{padding-inline:6px}
 #free{font-size:clamp(44px,8vw,84px);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin-top:14px;white-space:nowrap}
 #freeL{font-size:17px}#freeD{color:#cfe6d9;margin-top:4px}
 #log{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow-y:auto;margin-bottom:12px}
 .msg{padding:9px 13px;border-radius:10px;background:#ffffff1c;max-width:92%;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{background:#fff;color:#14201a;align-self:flex-end}
+.msg.me{background:#1f5a3f;color:#fff;align-self:flex-end}
 .msg button{min-height:36px;padding:0 10px;margin:6px 6px 0 0;background:none;color:#fff;border-color:#ffffff70}
-#sayF{display:flex;gap:8px}#say{background:#fff;color:#14201a;border-color:#fff;min-height:52px;font-size:17px}#say::placeholder{color:#5d6b64}
-#sayF button{background:#bfe3cf;border-color:#bfe3cf;color:#0b2e1e;font-weight:700;min-height:52px}
+#sayF{display:flex;gap:8px}#say{background:#0b0f0d;color:#e9f1ec;border-color:#3b5749;min-height:52px;font-size:17px}#say::placeholder{color:#9db0a6}
+#sayF button{background:var(--green);border-color:var(--green);color:#0b0f0d;font-weight:700;min-height:52px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{min-height:44px;font-size:14px;padding:0 12px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}}
 </style>
@@ -61,7 +60,7 @@ nav{display:flex;gap:4px}nav a{color:#fff;text-decoration:none;padding:11px 12px
 </div></header>
 
 <style>
-main{padding-block:28px 56px}
+main{padding-block:28px 96px}
 #nudge{background:var(--soft);padding-block:16px}#nudge div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:36px}}
@@ -71,7 +70,7 @@ main{padding-block:28px 56px}
 .row .pay{min-width:72px}.row .done{min-width:72px;text-align:center;color:var(--green);font-weight:700}
 .bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}.bar i.over{background:var(--hot)}
 .sum{display:flex;justify-content:space-between;gap:12px;padding-block:10px}
-#plan .pl{grid-template-columns:minmax(0,1fr) auto}.pays{display:flex;gap:6px;align-items:center}.pays button{padding:0 14px}.row .pays .pay,.row .pays .done{min-width:56px}
+#plan .pl{grid-template-columns:minmax(0,1fr) auto}.pays{display:flex;gap:6px;align-items:center}.pays button{padding:0 14px}.row .pays .pay{min-width:56px}.ok{color:var(--green);font-weight:700;font-size:14px;margin-left:6px}
 details{grid-column:1/-1}summary{cursor:pointer;min-height:36px;padding-top:6px;font-size:14px;color:var(--green)}details button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--soft);padding:0 12px}
 #bal .row{grid-template-columns:minmax(0,1fr) minmax(0,170px) 44px}#bal input{text-align:end}
 .x{padding:0;border:0;background:none;color:var(--mute)}
@@ -121,9 +120,10 @@ button.m:hover{background:var(--soft)}.m .bar{grid-column:auto;height:16px}.m .n
 </main>
 
 <style>
-dialog{border:0;border-radius:10px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog{border:1px solid var(--line);border-radius:10px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
 dialog label{display:block;margin-top:14px;font-size:14px}dialog .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;align-items:center;gap:12px;min-height:44px}#toast button{background:none;color:inherit;border-color:currentColor;min-height:36px}
+#back{position:fixed;inset:auto auto 16px 16px;display:flex;gap:8px;z-index:2}#back button{background:var(--green);color:#0b0f0d;border-color:#0b0f0d;font-weight:700;box-shadow:0 2px 10px #0005}
+#toast{z-index:3;position:fixed;inset:auto 16px 72px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;align-items:center;gap:12px;min-height:44px}#toast button{background:none;color:inherit;border-color:currentColor;min-height:36px}
 </style>
 <dialog id="dlg"><form id="dlgF" method="dialog">
   <h2 id="dlgT"></h2>
@@ -136,6 +136,7 @@ dialog label{display:block;margin-top:14px;font-size:14px}dialog .act{display:fl
   <div class="act"><button class="main" id="dSave">Save</button><button type="button" id="dCancel">Cancel</button><button type="button" id="dDel" class="hot">Delete</button></div>
 </form></dialog>
 <datalist id="names"></datalist>
+<div id="back" hidden><button id="undo">Undo</button><button id="redo">Redo</button></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -209,6 +210,35 @@ const past=()=>Object.keys(C).filter(i=>i<today()&&items(i).length).sort();
 const last6=id=>past().filter(i=>i<id).slice(-6);
 const avg=(id,k)=>{const l=last6(id);return l.length?l.reduce((t,i)=>t+(figs(i).bo[k]?.a||0),0)/l.length:0};
 
+/* ---------- undo and redo ---------- */
+// Every save goes through track(), which notes how to reverse it. One action can hold several saves.
+const U=[],R=[];let held=null,at=0,going=false;
+const plain=x=>{if(!x)return null;const{id,...v}=x;return JSON.parse(JSON.stringify(v))};
+const pills=()=>{$('back').hidden=!U.length&&!R.length;$('undo').hidden=!U.length;$('redo').hidden=!R.length;$('undo').title=U.length?'Undo: '+U.at(-1).text:'';$('redo').title=R.length?'Redo: '+R.at(-1).text:''};
+function note(inv,text){
+  if(held)return held.push(inv);
+  R.length=0;const g=U.at(-1);
+  if(g&&Date.now()-at<300){g.ops.push(inv);g.more=(g.more||0)+1}else U.push({ops:[inv],text});
+  if(U.length>50)U.shift();at=Date.now();pills();
+}
+const track=raw=>({collection:c=>raw.collection(c),doc(path){
+  const d=raw.doc(path),[c,i]=path.split('/'),was=()=>plain((c==='cycles'?C:E)[i]),ent=x=>x.n+' '+N(x.a);
+  const what=v=>'plan'in v||'income'in v?'plan':'bal'in v?'balances':'items'in v?'entries':'brought forward';
+  return{
+    set:async v=>{const b=was();await d.set(v);note(b?{op:'set',path,v:b}:{op:'delete',path},c==='cycles'?name(i)+' set up':ent(v)+(b?' changed':' added'))},
+    update:async v=>{const b=was();await d.update(v);if(b)note({op:'update',path,v:Object.fromEntries(Object.keys(v).map(k=>[k,b[k]??null]))},c==='cycles'?name(i)+' '+what(v)+' changed':ent(b)+' changed')},
+    delete:async()=>{const b=was();await d.delete();if(b)note({op:'set',path,v:b},c==='cycles'?name(i)+' removed':ent(b)+' deleted')}};
+}});
+async function step(from,to,word){
+  if(!from.length||going||!db)return;
+  going=true;const g=from.pop();held=[];
+  try{for(const o of[...g.ops].reverse()){await db.doc(o.path)[o.op](o.v);const[c,i]=o.path.split('/');if(c==='entries'&&o.op==='delete')delete E[i]}
+    to.push({...g,ops:held});toast(word+': '+g.text+(g.more?' and '+g.more+' more':'')+'.')}
+  catch(e){from.push(g);fail(e)}
+  held=null;at=0;going=false;pills();draw();
+}
+const undo=()=>step(U,R,'Undone'),redo=()=>step(R,U,'Redone');
+
 /* ---------- saving ---------- */
 const fail=e=>toast('That did not save. '+(e?.message||'Check your connection and try again.'));
 const saveC=async(id,patch)=>{if(!db||!fresh)return toast('Still connecting. Try again in a moment.');try{await db.doc('cycles/'+id).update(patch);return true}catch(e){fail(e)}};
@@ -221,12 +251,13 @@ async function add(list){
   draw();return made.length?made:null;
 }
 async function drop(ids){try{for(const i of ids){await db.doc('entries/'+i).delete();delete E[i]}draw();return true}catch(e){fail(e)}}
-async function removeItem(x){
-  if(x.id){const {id,...d}=x;if(await drop([id]))toast('Deleted '+x.n+'.',async()=>{try{await db.doc('entries/'+id).set(d)}catch(e){fail(e)}})}
-  else{const was=C[x.c].items;if(await saveC(x.c,{items:was.filter((_,i)=>i!==x.i)}))toast('Deleted '+x.n+'.',()=>saveC(x.c,{items:was}))}
+async function removeItem(x,m='Deleted '+x.n+'.'){
+  if(x.id){const {id,...d}=x;if(await drop([id]))toast(m,async()=>{try{await db.doc('entries/'+id).set(d)}catch(e){fail(e)}})}
+  else{const was=C[x.c].items;if(await saveC(x.c,{items:was.filter((_,i)=>i!==x.i)}))toast(m,()=>saveC(x.c,{items:was}))}
 }
 const shown=new Set(),dm=d=>(+d.slice(8))+' '+MON[d.slice(5,7)-1];
-let tt;function toast(m,undo){const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
+const latest=fn=>{const g=U.at(-1);return()=>g&&U.at(-1)===g?undo():fn()};
+let tt;function toast(m,back){const t=$('toast');t.textContent=m;if(back){const b=document.createElement('button'),f=latest(back);b.textContent='Undo';b.onclick=()=>{t.hidden=true;f()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 
 /* ---------- reading what was typed ---------- */
 const ALIAS={barb:'Barbing',haircut:'Barbing',stock:'Stocks',shares:'Stocks',loan:'Loans',petrol:'Fuel',subscriptions:'Subscription',sub:'Subscription',subs:'Subscription',parking:'Car parking','m/m':'M&M'};
@@ -267,7 +298,7 @@ function filed(list,ids){
     else if(x.k==='o'&&C[cur].plan?.length)s+=' Not in your plan, so it comes off what is free.';
     return s});
   if(cur!==today())lines.push('Filed in '+name(cur)+'.');
-  const acts=[['Undo',async d=>{if(await drop(ids))d.textContent='Undone.'}]];
+  const back=latest(()=>drop(ids)),acts=[['Undo',async d=>{await back();if(!ids.some(i=>E[i]))d.textContent='Undone.'}]];
   if(list.length===1)acts.push([list[0].k==='o'?'It was money in':'It was money out',async d=>{const k=list[0].k==='o'?'i':'o';try{await db.doc('entries/'+ids[0]).update({k});E[ids[0]].k=k;draw();d.textContent=list[0].n+' '+N(list[0].a)+' is now money '+(k==='i'?'in':'out')+'.'}catch(e){fail(e)}}]);
   say(lines.join('\n'),false,acts);
 }
@@ -341,7 +372,7 @@ function now(){
   const all=items(id);
   const line=(p,i,kind)=>{const got=(kind==='i'?f.bi:f.bo)[low(p.n)]?.a||0,left=p.a-got,av=kind==='o'?avg(id,low(p.n)):0,key=kind+low(p.n);
     const parts=all.map((x,j)=>({x,j})).filter(({x})=>x.k===kind&&low(x.n)===low(p.n)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||'')),W=kind==='i'?'in':'spent';
-    return`<div class="row pl"><button class="t" data-plan="${kind}${i}">${esc(p.n)}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:'<span class="done">Done</span>'}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
+    return`<div class="row pl"><button class="t" data-plan="${kind}${i}">${esc(p.n)}${left<=0&&parts.length?' <span class="ok">✓ Done</span>':''}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:parts.length?`<button class="pay" data-unpay="${kind}${i}" aria-label="Undo the last payment on ${esc(p.n)}">Undo</button>`:''}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
   const ex=l6.length?l6.reduce((t,i)=>t+sum(figs(i).o.filter(x=>!f.po[low(x.n)])),0)/l6.length:0;
   $('plan').innerHTML=pl.length||pin.length?`<p class="mute" style="padding-top:10px">Money in</p>${pin.map((p,i)=>line(p,i,'i')).join('')}<p class="mute" style="padding-top:18px">Money out</p>${pl.map((p,i)=>line(p,i,'o')).join('')}
     <div class="sum"><b>Planned spending</b><b class="num">${N(sum(pl))}</b></div>
@@ -399,13 +430,14 @@ document.addEventListener('click',e=>{
   if(d.part){const k=d.part[0],p=C[cur][k==='i'?'income':'plan'][d.part.slice(1)],f=figs(cur),left=p.a-((k==='i'?f.bi:f.bo)[low(p.n)]?.a||0);
     const save=async x=>{shown.add(k+low(p.n));const i=await add([{k,n:p.n,a:x.a,d:x.d}]);if(i)toast(p.n+' '+N(x.a)+' filed. '+(left-x.a>=0?N(left-x.a)+' left.':N(x.a-left)+' over.'),()=>drop(i))};save.part=true;
     edit(k==='i'?'Part of '+p.n+' came in':'Add to '+p.n,{n:p.n,k,d:cur===today()?ymd(new Date()):''},{lock:1,date:1,hint:left>0?N(left)+' left of '+N(p.a)+'.':'The '+N(p.a)+' plan is already used up.'},save)}
+  if(d.unpay){const k=d.unpay[0],p=C[cur][k==='i'?'income':'plan'][d.unpay.slice(1)],l=items(cur).filter(x=>x.k===k&&low(x.n)===low(p.n)),x=l.sort((a,b)=>(b.t||0)-(a.t||0))[0];if(x)removeItem(x,x.n+' '+N(x.a)+' taken back.')}
   if(d.plan){const k=d.plan[0]==='i'?'income':'plan',i=+d.plan.slice(1),id=cur,l=C[id][k];edit('Change plan line',l[i],{},x=>saveC(id,{[k]:l.map((y,j)=>j===i?{n:x.n,a:x.a}:y)}),async()=>{if(await saveC(id,{[k]:l.filter((_,j)=>j!==i)}))toast('Removed '+l[i].n+'.',()=>saveC(id,{[k]:l}))})}
   if(d.item){const x=items(cur)[d.item];edit('Change entry',x,{kind:1,date:1},async v=>{if(x.id){try{await db.doc('entries/'+x.id).update(v)}catch(e){fail(e)}}else saveC(x.c,{items:C[x.c].items.map((y,j)=>j===x.i?{...y,...v}:y)})},()=>removeItem(x))}
   if('open'in d){const id=cur;edit('Brought forward',{n:'Brought forward',a:C[id].opening||0},{lock:1},x=>saveC(id,{opening:x.a,openSet:true}))}
   if(d.rm){const id=cur,l=C[id].bal;saveC(id,{bal:l.filter((_,j)=>j!=d.rm)}).then(ok=>ok&&toast('Removed '+l[d.rm].n+'.',()=>saveC(id,{bal:l})))}
 });
 $('plan').addEventListener('toggle',e=>{const k=e.target.dataset?.key;if(k)e.target.open?shown.add(k):shown.delete(k)},true);
-$('bal').addEventListener('change',async e=>{const i=e.target.dataset.bal;if(i==null)return;const s=e.target.value.trim(),a=s?calc(s):null;if(a!==null&&isNaN(a)){toast('Type a number or a sum, such as 123*1880.');return}const l=C[cur].bal.map((y,j)=>j==i?{n:y.n,a}:y);C[cur]={...C[cur],bal:l};if(a!=null)e.target.value=a.toLocaleString('en-NG');draw();await saveC(cur,{bal:l})});
+$('bal').addEventListener('change',async e=>{const i=e.target.dataset.bal;if(i==null)return;const s=e.target.value.trim(),a=s?calc(s):null;if(a!==null&&isNaN(a)){toast('Type a number or a sum, such as 123*1880.');return}const l=C[cur].bal.map((y,j)=>j==i?{n:y.n,a}:y);if(a!=null)e.target.value=a.toLocaleString('en-NG');await saveC(cur,{bal:l})});
 $('sayF').onsubmit=e=>{e.preventDefault();const v=$('say').value;if(!v.trim()||busy)return;$('say').value='';keep();send(v)};
 for(const q of['How am I doing this month?','Where did my money go last month?'])$('chips').insertAdjacentHTML('beforeend',`<button class="chip" type="button">${q}</button>`);
 $('chips').onclick=e=>{if(e.target.matches('.chip'))send(e.target.textContent)};
@@ -414,6 +446,8 @@ $('next').onclick=async()=>{const n=C[cur]?shift(cur,1):cur;if(C[n])return go(n)
   const f=C[shift(n,-1)]||C[Object.keys(C).sort().at(-1)];if(!db||!fresh||!f)return toast('Still connecting. Try again in a moment.');
   const doc={start:shift(n,-1)+'-25',opening:0,plan:f.plan||[],income:f.income||[],items:[],bal:(f.bal||[]).map(b=>({n:b.n,a:null}))};
   try{await db.doc('cycles/'+n).set(doc);C[n]=doc;go(n);toast(name(n)+' set up with the same plan.')}catch(e){fail(e)}};
+$('undo').onclick=undo;$('redo').onclick=redo;
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&low(e.key)==='z'&&!/^(input|select|textarea)$/i.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();e.shiftKey?redo():undo()}});
 $('range').onchange=cats;$('find').oninput=cats;addEventListener('hashchange',route);
 
 /* ---------- Excel, in the workbook's own layout ---------- */
@@ -454,7 +488,7 @@ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.res
 use('downloads').then(s=>{down=s;$('xls').hidden=!s});
 use('db').then(d=>{
   if(!d){$('freeL').textContent='Your records could not be opened. Reload the page.';return}
-  db=d;const bad=e=>{$('freeL').textContent='Your records could not be opened. '+(e?.message||'')};
+  db=track(d);const bad=e=>{$('freeL').textContent='Your records could not be opened. '+(e?.message||'')};
   db.collection('settings').onSnapshot(s=>{s.docs.forEach(x=>{if(x.id==='main')S={...S,...x.data()}});draw()},bad);
   db.collection('entries').limit(1000).onSnapshot(s=>{E={};s.docs.forEach(x=>E[x.id]={...x.data(),id:x.id});draw()},bad);
   db.collection('cycles').onSnapshot(s=>{clearTimeout(slow);C={};s.docs.forEach(x=>C[x.id]=x.data());if(!s.metadata?.fromCache)fresh=true;if(!s.docs.length&&fresh)$('freeL').textContent='No records here yet.';draw()},bad);

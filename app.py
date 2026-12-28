@@ -98,6 +98,19 @@ def save(ops):
 
 
 # ---------- password ----------
+DARK = """<style>
+.stApp,header[data-testid="stHeader"]{background:#0b0f0d!important;color:#e9f1ec!important;color-scheme:dark}
+.stApp h1,.stApp label,.stApp label p{color:#e9f1ec!important}
+[data-testid="stForm"]{border-color:#26332c!important}
+.stApp [data-baseweb="input"],.stApp [data-baseweb="base-input"],.stApp [data-testid="stTextInputRootElement"]{background:#141c18!important;border-color:#3b5749!important}
+.stApp input{color:#e9f1ec!important;-webkit-text-fill-color:#e9f1ec;background:#141c18!important}
+.stApp [data-testid="stTextInput"] button{color:#e9f1ec!important;background:none!important}
+[data-testid="stFormSubmitButton"] button{background:#63c795!important;border-color:#63c795!important}
+[data-testid="stFormSubmitButton"] button *{color:#0b0f0d!important;font-weight:700}
+[data-testid="stAlertContainer"]{background:#3a1c14!important}[data-testid="stAlertContainer"] *{color:#ffb39a!important}
+</style>"""
+
+
 @st.cache_resource
 def attempts():
     return {"wrong": 0, "until": 0.0}
@@ -178,6 +191,7 @@ def main():
     page(data=s.data, rev=s.rev, done=s.done, error=s.error, key="page", default=None)
 
 
+st.markdown(DARK, unsafe_allow_html=True)
 try:
     main()
 except Problem as e:
