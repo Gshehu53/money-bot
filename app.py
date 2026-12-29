@@ -143,9 +143,24 @@ def describe(c):
     return "\n".join(lines) or "Everything received so far is spent or set aside."
 
 
+def alert_setting(name):
+    """From Secrets, or from alerts.json in the private data repository."""
+    s = st.session_state
+    try:
+        value = str(st.secrets.get(name, "")).strip()
+    except Exception:
+        value = ""
+    if value:
+        return value
+    if "alerts" not in s:
+        r = github("GET", "/contents/alerts.json", missing_ok=True)
+        s.alerts = json.loads(base64.b64decode(r.json()["content"])) if r.ok else {}
+    return str(s.alerts.get(name) or "").strip()
+
+
 def push(title, text):
-    message = {"topic": secret("ntfy_topic"), "title": title, "message": text, "tags": ["moneybag"]}
-    link = str(st.secrets.get("portfolio_url", "")).strip()
+    message = {"topic": alert_setting("ntfy_topic"), "title": title, "message": text, "tags": ["moneybag"]}
+    link = alert_setting("portfolio_url")
     if link:
         message["click"] = link
     requests.post("https://ntfy.sh", json=message, timeout=15).raise_for_status()
@@ -167,7 +182,7 @@ def tell_portfolio(data):
         told = old.get("announced", 0) if old.get("month") == c["month"] else 0
         told, last, linked = min(told, c["total"]), old.get("pushed", 0), old.get("linked", False)
         waiting = False
-        if str(st.secrets.get("ntfy_topic", "")).strip():
+        if alert_setting("ntfy_topic"):
             more = c["total"] >= WORTH_TELLING and c["total"] - told >= WORTH_TELLING
             waiting = more and linked and time.time() - last < QUIET_MINUTES * 60
             if not linked or (more and not waiting):

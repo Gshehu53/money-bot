@@ -222,7 +222,7 @@ function figs(id){
   const po=by(c.plan||[]),pi=by(c.income||[]);
   const merge=(p,l)=>[...new Set([...Object.keys(p),...Object.keys(l)])].reduce((t,k)=>t+Math.max(p[k]?.a||0,l[k]?.a||0),0);
   const open=+c.opening||0,In=sum(n),out=sum(o),counted=(c.bal||[]).some(b=>b.a!=null)?sum(c.bal):null,book=open+In-out;
-  return{o,n,bo,bi,po,pi,open,In,out,counted,book,off:counted==null?null:counted-book,free:open+merge(pi,bi)-merge(po,bo),extra:sum(beyond(bo,po))};
+  return{o,n,bo,bi,po,pi,open,In,out,counted,book,off:counted==null?null:counted-book,free:open+merge(pi,bi)-merge(po,bo),extra:sum(beyond(bo,po)),toPay:merge(po,bo)-out,toCome:merge(pi,bi)-In};
 }
 const past=()=>Object.keys(C).filter(i=>i<today()&&items(i).length).sort();
 const last6=id=>past().filter(i=>i<id).slice(-6);
@@ -370,7 +370,7 @@ function hero(){
   $('when').textContent=span(id);$('prev').disabled=!C[shift(id,-1)];$('next').disabled=!C[shift(id,1)]&&id<t;
   if(id<t){$('free').textContent=N(f.book);$('freeL').textContent='left at the end of '+name(id)+', by your records';$('freeD').textContent=N(f.In+f.open)+' available, '+N(f.out)+' spent'}
   else{
-    $('free').textContent=N(f.free);$('freeL').textContent=f.free<0?'short, once everything in your plan is paid':'free once everything in your plan is paid';
+    $('free').textContent=N(f.free);$('freeL').textContent=f.free<0?'short, once everything in your plan is paid':'free once everything in your plan is paid';if(f.toCome>0)$('freeL').textContent+=', counting '+N(f.toCome)+' you have not received yet';
     const[y,m]=id.split('-').map(Number),n=new Date(),days=Math.round((new Date(y,m-1,24)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)+1;
     $('freeD').textContent=id===t?(f.free>0?'About '+N(f.free/days)+' a day for the '+days+(days===1?' day':' days')+' to 24 '+name(id):days+' days to 24 '+name(id)):'This month has not started. These are your planned figures.';
   }
@@ -392,9 +392,9 @@ function pie(f){
   if(tot<=0&&!f.out){$('pie').innerHTML='';return}
   const sh=tot>0?Math.min(1,f.out/tot):1,c=2*Math.PI*62,pc=x=>tot>0?(x>0&&x<.01?'under 1%':Math.round(x*100)+'%'):'';
   const arc=(from,len,col,t)=>len<=0?'':`<circle cx="100" cy="100" r="62" fill="none" stroke="${col}" stroke-width="40" stroke-dasharray="${Math.max(1,len*c-(len<1?2:0))} ${c}" stroke-dashoffset="${-from*c}" transform="rotate(-90 100 100)"><title>${t}</title></circle>`;
-  const aside=f.book-f.free,lg=(k,w,t,v,p,m)=>`<button class="lg" data-jump="${w}"><i style="background:${PC[k]}"></i><span>${t}${p?` <span class="mute">${p}</span>`:''}</span><b class="num">${v}</b>${m?`<small>${m}</small>`:''}</button>`;
+  const lg=(k,w,t,v,p,m)=>`<button class="lg" data-jump="${w}"><i style="background:${PC[k]}"></i><span>${t}${p?` <span class="mute">${p}</span>`:''}</span><b class="num">${v}</b>${m?`<small>${m}</small>`:''}</button>`;
   $('pie').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Money in ${N(tot)}, money out ${N(f.out)}, balance ${N(left)}"><circle cx="100" cy="100" r="93" fill="none" stroke="${PC.in}" stroke-width="10"><title>Money in ${N(tot)}</title></circle>${arc(0,sh,PC.out,'Money out '+N(f.out))}${arc(sh,1-sh,PC.bal,'Balance remaining '+N(left))}<text x="100" y="${left<0?105:101}" font-size="${left<0?14:24}" font-weight="700">${left<0?'Overspent':tot>0?Math.round((1-sh)*100)+'%':''}</text>${left<0?'':'<text x="100" y="119" font-size="13">left</text>'}</svg>
-    <div>${lg('in','in','Money in',N(tot),'',f.open?'Includes '+N(f.open)+' brought forward':'')}${lg('out','out','Money out',N(f.out),pc(tot>0?f.out/tot:0),'')}${lg('bal','bal',left<0?'Spent more than came in':'Balance remaining',N(left),left<0?'':pc(1-sh),cur>=today()&&left>0&&aside>0?N(Math.min(aside,left))+' of it is set aside for your plan':'')}</div>`;
+    <div>${lg('in','in','Money in',N(tot),'',f.open?'Includes '+N(f.open)+' brought forward':'')}${lg('out','out','Money out',N(f.out),pc(tot>0?f.out/tot:0),'')}${lg('bal','bal',left<0?'Spent more than came in':'Balance remaining',N(left),left<0?'':pc(1-sh),cur>=today()&&f.toPay>0?N(f.toPay)+' of your plan is still to be paid'+(f.toCome>0?', and '+N(f.toCome)+' is still to come in':''):'')}</div>`;
 }
 function now(){
   const id=cur,c=C[id],f=figs(id),pl=c.plan||[],pin=c.income||[],l6=last6(id);
