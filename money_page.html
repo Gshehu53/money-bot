@@ -215,12 +215,14 @@ const calc=s=>{
 };
 const items=id=>[...(C[id]?.items||[]).map((x,i)=>({...x,c:id,i})),...Object.values(E).filter(x=>x.c===id).sort((a,b)=>b.t-a.t)];
 const by=l=>{const m={};for(const x of l){const k=low(x.n);(m[k]??={n:x.n,a:0}).a+=x.a}return m};
+// Spending beyond a plan: what went over each line, and everything that has no line
+const beyond=(spent,plan)=>Object.keys(spent).map(k=>({n:spent[k].n,has:!!plan[k],a:Math.max(0,spent[k].a-(plan[k]?.a||0))})).filter(x=>x.a>0);
 function figs(id){
   const c=C[id],it=items(id),o=it.filter(x=>x.k==='o'),n=it.filter(x=>x.k==='i'),bo=by(o),bi=by(n);
   const po=by(c.plan||[]),pi=by(c.income||[]);
   const merge=(p,l)=>[...new Set([...Object.keys(p),...Object.keys(l)])].reduce((t,k)=>t+Math.max(p[k]?.a||0,l[k]?.a||0),0);
   const open=+c.opening||0,In=sum(n),out=sum(o),counted=(c.bal||[]).some(b=>b.a!=null)?sum(c.bal):null,book=open+In-out;
-  return{o,n,bo,bi,po,pi,open,In,out,counted,book,off:counted==null?null:counted-book,free:open+merge(pi,bi)-merge(po,bo),extra:sum(o.filter(x=>!po[low(x.n)]))};
+  return{o,n,bo,bi,po,pi,open,In,out,counted,book,off:counted==null?null:counted-book,free:open+merge(pi,bi)-merge(po,bo),extra:sum(beyond(bo,po))};
 }
 const past=()=>Object.keys(C).filter(i=>i<today()&&items(i).length).sort();
 const last6=id=>past().filter(i=>i<id).slice(-6);
@@ -400,10 +402,10 @@ function now(){
   const line=(p,i,kind)=>{const got=(kind==='i'?f.bi:f.bo)[low(p.n)]?.a||0,left=p.a-got,av=kind==='o'?avg(id,low(p.n)):0,key=kind+low(p.n);
     const parts=all.map((x,j)=>({x,j})).filter(({x})=>x.k===kind&&low(x.n)===low(p.n)).sort((a,b)=>(b.x.d||'').localeCompare(a.x.d||'')),W=kind==='i'?'in':'spent';
     return`<div class="row pl k-${kind}"><button class="t" data-plan="${kind}${i}">${esc(p.n)}${left<=0&&parts.length?' <span class="ok">✓ Done</span>':''}<br><span class="mute">${got?`${N(got)} ${W}, ${left>=0?`${N(left)} left of ${N(p.a)}`:kind==='o'?`<b class="hot">${N(-left)} over</b> the ${N(p.a)} plan`:`${N(-left)} more than the ${N(p.a)} planned`}`:N(p.a)+' planned'}${av>p.a*1.1?` <span class="hot">(6-month average ${N(av)})</span>`:''}</span></button><span class="pays"><button data-part="${kind}${i}" aria-label="Add a part payment to ${esc(p.n)}">Part</button>${left>0?`<button class="pay" data-pay="${kind}${i}" aria-label="File all of ${esc(p.n)}, ${N(left)}">All</button>`:parts.length?`<button class="pay" data-unpay="${kind}${i}" aria-label="Undo the last payment on ${esc(p.n)}">Undo</button>`:''}</span>${bar(got,p.a,left<0&&kind==='o')}${parts.length?`<details data-key="${esc(key)}"${shown.has(key)?' open':''}><summary>${parts.length} ${parts.length===1?'payment':'payments'}</summary>${parts.map(({x,j})=>`<button data-item="${j}"><span>${x.d?dm(x.d):'No date'}</span><b class="num">${N(x.a)}</b></button>`).join('')}</details>`:''}</div>`};
-  const ex=l6.length?l6.reduce((t,i)=>t+sum(figs(i).o.filter(x=>!f.po[low(x.n)])),0)/l6.length:0;
+  const ex=l6.length?l6.reduce((t,i)=>t+sum(beyond(figs(i).bo,f.po)),0)/l6.length:0,bey=beyond(f.bo,f.po).sort((a,b)=>b.a-a.a),over=bey.filter(x=>x.has),loose=bey.filter(x=>!x.has);
   $('plan').innerHTML=pl.length||pin.length?`<div class="sec in" id="pin"><h3>Money in</h3><span class="num">${N(f.In)} of ${N(sum(pin))} planned</span></div>${pin.map((p,i)=>line(p,i,'i')).join('')}<div class="sec out" id="pout" style="margin-top:28px"><h3>Money out</h3><span class="num">${N(f.out)} of ${N(sum(pl))} planned</span></div>${pl.map((p,i)=>line(p,i,'o')).join('')}
     <div class="sum"><b>Planned spending</b><b class="num">${N(sum(pl))}</b></div>
-    <div class="sum" style="padding-top:0"><span>Spent outside the plan${ex?`<br><span class="mute">Average over the last ${l6.length} months: ${N(ex)}</span>`:''}</span><b class="num">${N(f.extra)}</b></div>`
+    <div class="sum" style="padding-top:0"><span>Spent outside the plan${over.length?`<br><span class="mute">Over a plan line: ${over.map(x=>esc(x.n)+' '+N(x.a)).join(', ')}</span>`:''}${loose.length?`<br><span class="mute">Not in the plan: ${loose.map(x=>esc(x.n)+' '+N(x.a)).join(', ')}</span>`:''}${ex?`<br><span class="mute">Average over the last ${l6.length} months: ${N(ex)}</span>`:''}</span><b class="num ${f.extra?'hot':''}">${N(f.extra)}</b></div>`
     :`<p style="padding-block:14px" class="mute">No plan was kept for this month.</p>`;
   $('jIn').textContent=N(f.In);$('jOut').textContent=N(f.out);$('jEnt').textContent=all.length;$('jBal').textContent=f.off==null?'To check':f.off===0?'Match':'Off '+N(Math.abs(f.off));
   document.querySelectorAll('[data-flt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.flt===flt));
