@@ -1,6 +1,8 @@
 """Money bot: a private budget page. Your records live in data.json in your own private GitHub repository."""
 import base64, hmac, json, shutil, tempfile, time
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 import streamlit as st
@@ -27,7 +29,7 @@ def secret(name):
 
 
 # ---------- your records on GitHub ----------
-def github(method, path, **kw):
+def github(method, path, missing_ok=False, **kw):
     headers = {
         "Authorization": "Bearer " + secret("github_token"),
         "Accept": "application/vnd.github+json",
@@ -41,7 +43,7 @@ def github(method, path, **kw):
         raise Problem("GitHub refused the token. It may have expired: make a new one and paste it into Secrets.")
     if r.status_code == 403:
         raise Problem("The token is not allowed to do this. Give it Contents: Read and write on the data repository.")
-    if r.status_code == 404:
+    if r.status_code == 404 and not missing_ok:
         raise Problem("The data repository or its data.json file was not found. Check data_repo in Secrets, and that the token covers that repository.")
     return r
 
@@ -95,6 +97,98 @@ def save(ops):
         if r.status_code not in (409, 422) and r.status_code < 500:
             break
     raise Problem("GitHub did not accept the change.")
+
+
+# ---------- telling the portfolio bot what is ready to invest ----------
+LAGOS = ZoneInfo("Africa/Lagos")
+STOCK_LINES = {"stocks", "stock", "shares", "investment", "investments"}
+WORTH_TELLING = 10_000   # naira: smaller amounts and smaller rises are not announced
+QUIET_MINUTES = 15       # at least this long between two announcements
+
+
+def ready_to_invest(data, now):
+    """Money received so far, less what is spent and what the rest of the plan still needs."""
+    y, m = now.year, now.month
+    if now.day >= 25:
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    month = f"{y}-{m:02d}"
+    c = data["cycles"].get(month)
+    if not c:
+        return None
+    items = list(c.get("items") or []) + [e for e in data["entries"].values() if e.get("c") == month]
+    name = lambda x: str(x.get("n", "")).strip().lower()
+    num = lambda x: float(x.get("a") or 0)
+    out, plan = {}, {}
+    for e in items:
+        if e.get("k") == "o":
+            out[name(e)] = out.get(name(e), 0) + num(e)
+    for p in c.get("plan") or []:
+        plan[name(p)] = plan.get(name(p), 0) + num(p)
+    have = float(c.get("opening") or 0) + sum(num(e) for e in items if e.get("k") == "i")
+    free = have - sum(max(out.get(k, 0), plan.get(k, 0)) for k in {*out, *plan})
+    unused = sum(max(0, plan[k] - out.get(k, 0)) for k in plan if k in STOCK_LINES)
+    return {"month": month, "until": f"{month}-24", "total": round(max(0, free + unused)),
+            "stocks_unused": round(unused), "free": round(free)}
+
+
+def describe(c):
+    naira = lambda v: f"₦{abs(v):,.0f}"
+    lines = []
+    if c["stocks_unused"]:
+        lines.append(f"{naira(c['stocks_unused'])} unused in your Stocks plan")
+    if c["free"] > 0:
+        lines.append(f"{naira(c['free'])} free after everything in your plan")
+    elif c["free"] < 0:
+        lines.append(f"Less {naira(c['free'])}, because the money received so far does not cover your whole plan")
+    return "\n".join(lines) or "Everything received so far is spent or set aside."
+
+
+def push(title, text):
+    message = {"topic": secret("ntfy_topic"), "title": title, "message": text, "tags": ["moneybag"]}
+    link = str(st.secrets.get("portfolio_url", "")).strip()
+    if link:
+        message["click"] = link
+    requests.post("https://ntfy.sh", json=message, timeout=15).raise_for_status()
+
+
+def tell_portfolio(data):
+    """Keeps free_cash.json up to date for the portfolio bot, and sends a push when more money is ready.
+    Never gets in the way of saving: if it fails, it tries again after the next change."""
+    s, now = st.session_state, datetime.now(LAGOS)
+    try:
+        c = ready_to_invest(data, now)
+        if not c or c == s.get("told"):
+            return
+        r = github("GET", "/contents/free_cash.json", missing_ok=True)
+        old, sha = {}, None
+        if r.ok:
+            sha = r.json()["sha"]
+            old = json.loads(base64.b64decode(r.json()["content"]))
+        told = old.get("announced", 0) if old.get("month") == c["month"] else 0
+        told, last, linked = min(told, c["total"]), old.get("pushed", 0), old.get("linked", False)
+        waiting = False
+        if str(st.secrets.get("ntfy_topic", "")).strip():
+            more = c["total"] >= WORTH_TELLING and c["total"] - told >= WORTH_TELLING
+            waiting = more and linked and time.time() - last < QUIET_MINUTES * 60
+            if not linked or (more and not waiting):
+                try:
+                    push(f"₦{c['total']:,.0f} ready to invest" if c["total"] else "Money bot is connected: nothing spare right now", describe(c))
+                    told, last, linked = c["total"], time.time(), True
+                except Exception as e:
+                    print("Push failed, will try again:", type(e).__name__)
+                    waiting = True
+        new = {**c, "announced": told, "pushed": last, "linked": linked}
+        if {**old, "updated": None} != {**new, "updated": None}:
+            new["updated"] = now.isoformat(timespec="minutes")
+            body = {"message": "Ready to invest", "content": base64.b64encode(json.dumps(new, indent=1).encode()).decode()}
+            if sha:
+                body["sha"] = sha
+            if not github("PUT", "/contents/free_cash.json", json=body).ok:
+                return
+        if not waiting:
+            s.told = c
+    except Exception as e:
+        print("Portfolio update failed:", type(e).__name__)  # shows in the app's log only
 
 
 # ---------- password ----------
@@ -189,6 +283,7 @@ def main():
 
     st.markdown(STYLE, unsafe_allow_html=True)
     page(data=s.data, rev=s.rev, done=s.done, error=s.error, key="page", default=None)
+    tell_portfolio(s.data)
 
 
 st.markdown(DARK, unsafe_allow_html=True)
